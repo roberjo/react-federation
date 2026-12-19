@@ -21,6 +21,7 @@ jobs:
         with:
           node-version: 22
       - run: |
+          set +e
           npm i -g pnpm@11 >/dev/null 2>&1
           pnpm install --frozen-lockfile --config.strictDepBuilds=false > i.log 2>&1; c=$?; echo "RESULT install $c"; [ $c = 0 ] || { tail -15 i.log; exit 0; }
           for k in lint build test; do jq -e --arg k $k '.scripts[$k]' package.json >/dev/null || continue; timeout 400 pnpm run $k > $k.log 2>&1; c=$?; echo "RESULT $k $c"; [ $c = 0 ] || tail -25 $k.log; done
